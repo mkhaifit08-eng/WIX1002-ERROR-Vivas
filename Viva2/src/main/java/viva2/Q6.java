@@ -32,6 +32,7 @@ public class Q6 {
         System.out.println("Total movement: " + route.length());
         System.out.println("Final position: (" + result[0] + ", " + result[1] + ")");
         System.out.println("Returns to origin: " + result[2]);
+        in.close();
     }
     
     public static boolean isValid(String command) {

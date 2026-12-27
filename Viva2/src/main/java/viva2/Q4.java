@@ -59,6 +59,7 @@ public class Q4 {
                     for (int j = 0; j < ws; j++) ratings[i][j] = Integer.parseInt(splitInput[j]);
                     break;
                 } else System.out.println("Invalid number, rating must be an integer 1-5");
+                in.close();
             }
         }
         
@@ -88,7 +89,7 @@ public class Q4 {
     }
     
     public static double calculatePositivePercentage(int[][] ratings, int workShopIndex) {
-        int row = ratings.length, col = ratings[0].length;
+        int row = ratings.length;
         double total = 0;
         
         for (int i = 0; i < row; i++) if (ratings[i][workShopIndex] >= 4) total++;
@@ -119,5 +120,6 @@ public class Q4 {
         }
         
         return bestPtcp;
+        
     }
 }
