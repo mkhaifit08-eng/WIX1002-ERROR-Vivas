@@ -6,11 +6,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 class BusTrip {
-    private final String tripId;
-    private final String route;
-    private final String busPlate;
-    private final int passengers;
-    private final double distanceKm;
+    private String tripId;
+    private String route;
+    private String busPlate;
+    private int passengers;
+    private double distanceKm;
 
     public BusTrip(String tripId, String route, String busPlate, int passengers, double distanceKm) {
         this.tripId = tripId;
@@ -48,7 +48,7 @@ class BusTrip {
 }
 
 class BusDepot {
-    private final ArrayList<BusTrip> trips;
+    private ArrayList<BusTrip> trips;
 
     public BusDepot() {
         trips = new ArrayList<>();
@@ -70,8 +70,7 @@ class BusDepot {
                         data[1].trim(),
                         data[2].trim(),
                         Integer.parseInt(data[3].trim()),
-                        Double.parseDouble(data[4].trim())
-                );
+                        Double.parseDouble(data[4].trim()));
                 trips.add(trip);
                 loadedTrips++;
             }
