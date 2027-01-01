@@ -6,12 +6,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 class BusTrip {
-    private String tripId, route, busPlate;
-    private int passengers;
-    private double distanceKm;
+    private final String tripId;
+    private final String route;
+    private final String busPlate;
+    private final int passengers;
+    private final double distanceKm;
 
-
-    BusTrip(String tripId, String route, String busPlate, int passengers, double distanceKm) {
+    public BusTrip(String tripId, String route, String busPlate, int passengers, double distanceKm) {
         this.tripId = tripId;
         this.route = route;
         this.busPlate = busPlate;
@@ -39,31 +40,42 @@ class BusTrip {
         return distanceKm;
     }
 
+    @Override
     public String toString() {
-        return String.format("%-4s %-12s %-9s %3d pax %5.1f km", tripId, route, busPlate, passengers, distanceKm);
+        return String.format("%-4s %-12s %-9s %3d pax %5.1f km",
+                tripId, route, busPlate, passengers, distanceKm);
     }
 }
 
 class BusDepot {
-    private ArrayList<BusTrip> trips;
+    private final ArrayList<BusTrip> trips;
 
-    BusDepot() {
+    public BusDepot() {
         trips = new ArrayList<>();
     }
 
     public void loadTrips(String fileName) {
         try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
-            br.readLine();
+            br.readLine(); // langkau baris header
             String line;
-            int loadedTrip = 0;
+            int loadedTrips = 0;
+
             while ((line = br.readLine()) != null) {
+                if (line.isBlank()) {
+                    continue;
+                }
                 String[] data = line.split(",");
-                BusTrip trip = new BusTrip(data[0], data[1], data[2], Integer.parseInt(data[3]),
-                        Double.parseDouble(data[4]));
+                BusTrip trip = new BusTrip(
+                        data[0].trim(),
+                        data[1].trim(),
+                        data[2].trim(),
+                        Integer.parseInt(data[3].trim()),
+                        Double.parseDouble(data[4].trim())
+                );
                 trips.add(trip);
-                loadedTrip++;
+                loadedTrips++;
             }
-            System.out.printf("%d trips loaded from %s.%n", loadedTrip, fileName);
+            System.out.printf("%d trips loaded from %s.%n", loadedTrips, fileName);
         } catch (IOException e) {
             System.out.println("Cannot read file: " + fileName);
         }
@@ -78,43 +90,45 @@ class BusDepot {
     }
 
     public BusTrip findBusiestTrip() {
-        int highestPassengers = 0;
-        BusTrip busiestTrip = null;
-        if (trips != null) {
-            for (BusTrip trip : trips) {
-                if (trip.getPassengers() > highestPassengers) {
-                    highestPassengers = trip.getPassengers();
-                    busiestTrip = trip;
-                }
+        if (trips.isEmpty()) {
+            return null;
+        }
+        BusTrip busiestTrip = trips.get(0);
+        for (BusTrip trip : trips) {
+            if (trip.getPassengers() > busiestTrip.getPassengers()) {
+                busiestTrip = trip;
             }
         }
         return busiestTrip;
     }
 
     public int countTripsAbove(int minPassengers) {
-        int tripNo = 0;
+        int count = 0;
         for (BusTrip trip : trips) {
             if (trip.getPassengers() > minPassengers) {
-                tripNo++;
+                count++;
             }
         }
-        return tripNo;
+        return count;
     }
 
     public void displayRoute(String route) {
         System.out.printf("Trips on route %s:%n", route);
-        int count = 0, totalPassanger = 0;
+        int count = 0;
+        int totalPassengers = 0;
+
         for (BusTrip trip : trips) {
             if (trip.getRoute().equalsIgnoreCase(route)) {
                 System.out.println(trip);
-                totalPassanger += trip.getPassengers();
+                totalPassengers += trip.getPassengers();
                 count++;
             }
         }
+
         if (count == 0) {
             System.out.println("No trips found.");
         } else {
-            double average = (double) totalPassanger / count;
+            double average = (double) totalPassengers / count;
             System.out.printf("Average passengers: %.2f%n", average);
         }
     }
@@ -122,10 +136,8 @@ class BusDepot {
     public void displayAll() {
         for (BusTrip trip : trips) {
             System.out.println(trip);
-
         }
     }
-
 }
 
 public class BusReportTest {
@@ -133,19 +145,21 @@ public class BusReportTest {
         System.out.println("=== Testing a missing file ===");
         BusDepot empty = new BusDepot();
         empty.loadTrips("no_such_file.txt");
+
         System.out.println("\n=== Rapid KL Daily Trip Report ===");
         BusDepot depot = new BusDepot();
         depot.loadTrips("bus_trips.txt");
         depot.displayAll();
-        System.out.println("\nTotal passengers today: " +
-                depot.getTotalPassengers());
+
+        System.out.println("\nTotal passengers today: " + depot.getTotalPassengers());
         BusTrip busiest = depot.findBusiestTrip();
-        if (busiest != null)
-            System.out.println("Busiest trip: " +
-                    busiest.getTripId() + " on route "
-                    + busiest.getRoute() + " (" + busiest.getPassengers() + "passengers)");
-        System.out.println("Trips with more than 40 passengers: " +
-                depot.countTripsAbove(40));
+        if (busiest != null) {
+            System.out.println("Busiest trip: " + busiest.getTripId()
+                    + " on route " + busiest.getRoute()
+                    + " (" + busiest.getPassengers() + " passengers)");
+        }
+        System.out.println("Trips with more than 40 passengers: " + depot.countTripsAbove(40));
+
         System.out.println();
         depot.displayRoute("T789");
         depot.displayRoute("gokl-purple");
